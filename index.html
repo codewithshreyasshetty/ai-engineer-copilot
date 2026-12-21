@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Engineer Copilot — RAG + Agent Tools + FastAPI</title>
+<style>body{font-family:system-ui;background:#07111f;color:#e8f2ff;margin:0}main{max-width:900px;margin:auto;padding:32px 18px}h1{font-size:42px}.grad{background:linear-gradient(90deg,#34d399,#38bdf8,#a78bfa);-webkit-background-clip:text;color:transparent}.card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:16px;padding:18px;margin:14px 0;animation:up .6s ease both}@keyframes up{from{opacity:0;transform:translateY(14px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2b4a73;background:#081426;color:#fff;box-sizing:border-box}button{background:#059669;color:#fff;border:0;padding:11px 18px;border-radius:10px;cursor:pointer;margin-top:10px}.pill{display:inline-block;background:#123524;color:#6ee7b7;padding:4px 10px;border-radius:99px;margin:3px}pre{white-space:pre-wrap;background:#081426;padding:12px;border-radius:10px;min-height:40px}</style></head>
+<body><main><p class="pill">Developer → AI Engineer</p><h1>AI Engineer <span class="grad">Copilot</span></h1>
+<p>Chat with PDFs (RAG + citations) · AI agent with MCP-style tools · FastAPI chatbot API · Docker-ready.</p>
+<div class="card"><h2>💬 Chat with your docs</h2><input id="q" value="What does hybrid search combine?" aria-label="Question"><button onclick="ask()">Ask</button><pre id="out">Demo mode works standalone. Run the FastAPI server for live answers.</pre></div>
+<div class="card"><h2>🛠️ Agent tools</h2><span class="pill">calculator</span><span class="pill">doc_search</span><span class="pill">summarize</span><span class="pill">send_email (approval-gated)</span>
+<input id="expr" value="12*(3+4)" aria-label="Expression"><button onclick="calc()">Run calculator</button><pre id="tool"></pre></div>
+<div class="card"><h2>📄 Ingest</h2><input type="file" id="f" accept=".pdf,.txt,.md"><button onclick="up()">Upload PDF/text</button><pre id="upout"></pre>
+<p>API docs: <a href="/docs" style="color:#7dd3fc">/docs</a> · Health: <a href="/health" style="color:#7dd3fc">/health</a></p></div></main>
+<script>
+const DEMO="Hybrid search combines BM25 keyword matching with vector search to improve recall. [demo-handbook.txt p.1]";
+async function ask(){const o=document.getElementById('out');o.textContent='Searching…';
+ try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:document.getElementById('q').value})});
+ if(!r.ok)throw 0;const d=await r.json();o.textContent=d.answer+'\nCitations: '+JSON.stringify(d.citations);}
+ catch(e){o.textContent=DEMO+'\n(standalone demo — start FastAPI for live RAG)';}}
+async function calc(){const o=document.getElementById('tool');
+ try{const r=await fetch('/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool:'calculator',arguments:{expression:document.getElementById('expr').value},scopes:['compute']})});
+ const d=await r.json();o.textContent=JSON.stringify(d,null,2);}
+ catch(e){o.textContent='Start FastAPI to run agent tools.';}}
+async function up(){const f=document.getElementById('f').files[0],o=document.getElementById('upout');if(!f){o.textContent='Choose a file first.';return;}
+ const fd=new FormData();fd.append('file',f);
+ try{const r=await fetch('/ingest',{method:'POST',body:fd});o.textContent=JSON.stringify(await r.json(),null,2);}
+ catch(e){o.textContent='Start FastAPI to ingest.';}}
+</script></body></html>

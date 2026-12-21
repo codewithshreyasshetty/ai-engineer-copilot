@@ -1,0 +1,5 @@
+services:
+  copilot:
+    build: .
+    ports: ["8000:8000"]
+    environment: ["MAX_UPLOAD_BYTES=5000000","RATE_LIMIT_PER_MIN=60"]
